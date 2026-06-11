@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dárkový Poukaz - Motivus (A5)</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600&family=Montserrat:wght@300;400;500&family=Great+Vibes&display=swap" rel="stylesheet">
+    <title>Koupit Dárkový Poukaz - Motivus</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600&family=Montserrat:wght@300;400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-color: #FAF6F0;
@@ -27,46 +27,103 @@
             box-sizing: border-box;
         }
 
-        .controls {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-            margin-bottom: 30px;
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-            justify-content: center;
+        /* --- WIZARD UI CSS --- */
+        .wizard-step {
+            display: none;
+            max-width: 500px;
             width: 100%;
-            max-width: 900px;
+            background: white;
+            padding: 35px 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
             box-sizing: border-box;
+            margin-bottom: 20px;
         }
 
-        .controls input {
-            padding: 10px;
+        .wizard-step.active {
+            display: block;
+        }
+
+        .wizard-step h2 {
+            text-align: center;
+            color: var(--text-dark);
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
             border: 1px solid var(--border-color);
-            border-radius: 4px;
+            border-radius: 6px;
+            box-sizing: border-box;
             font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem;
             outline: none;
-            flex: 1;
-            min-width: 150px;
+            transition: border-color 0.3s;
         }
 
-        .controls button {
+        .form-group input:focus {
+            border-color: var(--text-gold);
+        }
+
+        .btn {
             background-color: var(--text-gold);
             color: white;
             border: none;
-            padding: 10px 20px;
-            border-radius: 4px;
+            padding: 14px 20px;
+            border-radius: 6px;
             cursor: pointer;
             font-family: 'Montserrat', sans-serif;
-            transition: background-color 0.3s;
+            font-size: 1rem;
+            font-weight: 500;
+            width: 100%;
+            margin-top: 15px;
+            transition: background-color 0.3s, transform 0.1s;
         }
 
-        .controls button:hover {
+        .btn:hover {
             background-color: #836B54;
         }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
 
+        .qr-container {
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .qr-container img {
+            max-width: 220px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        #voucher-wrapper {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        /* --- VOUCHER CSS --- */
         .voucher-container {
             width: 210mm; /* Formát A5 na šířku */
             height: 148mm;
@@ -315,7 +372,8 @@
 
         @media print {
             body { margin: 0; padding: 0; background: none; }
-            .controls { display: none; }
+            .wizard-step { display: none !important; }
+            #voucher-wrapper { display: flex !important; margin: 0; }
             .voucher-container {
                 width: 210mm; height: 148mm;
                 box-shadow: none;
@@ -328,140 +386,212 @@
 </head>
 <body>
 
-    <div class="controls">
-        <input type="text" id="serialInput" placeholder="Sériové číslo" oninput="updateField('serialDisplay', this.value, 'Série: ')">
-        <input type="text" id="forInput" placeholder="Pro koho" oninput="updateField('forDisplay', this.value, '')">
-        <input type="text" id="fromInput" placeholder="Od koho" oninput="updateField('fromDisplay', this.value, '')">
-        <input type="text" id="validityInput" placeholder="Platnost do" oninput="updateField('validityDisplay', this.value, '')">
-        <button onclick="preparePDF()">Stáhnout jako PDF</button>
+    <!-- STEP 1: FORM -->
+    <div id="step-1" class="wizard-step active">
+        <h2>Koupit dárkový poukaz</h2>
+        <p style="text-align: center; font-size: 0.9rem; margin-bottom: 25px;">Vyplňte prosím údaje pro vygenerování poukazu. Následně se vám zobrazí QR kód pro platbu (1500 Kč).</p>
+        
+        <div class="form-group">
+            <label>Vaše Jméno a Příjmení</label>
+            <input type="text" id="custName" placeholder="Např. Jan Novák">
+        </div>
+        <div class="form-group">
+            <label>Váš E-mail</label>
+            <input type="email" id="custEmail" placeholder="jan.novak@email.cz">
+        </div>
+        <div class="form-group">
+            <label>Váš Telefon</label>
+            <input type="text" id="custPhone" placeholder="+420 ...">
+        </div>
+        
+        <hr style="border: 0; border-top: 1px dashed var(--border-color); margin: 25px 0;">
+        
+        <div class="form-group">
+            <label>Poukaz je PRO (jméno, které bude na poukazu)</label>
+            <input type="text" id="custFor" placeholder="Komu poukaz darujete">
+        </div>
+        <div class="form-group">
+            <label>Poukaz je OD (jméno, které bude na poukazu)</label>
+            <input type="text" id="custFrom" placeholder="Od koho poukaz je">
+        </div>
+        
+        <button class="btn" onclick="goToStep2()">Pokračovat k platbě</button>
     </div>
 
-    <div class="voucher-container">
-        <div class="inner-border"></div>
-        <div class="right-col"></div>
+    <!-- STEP 2: PAYMENT -->
+    <div id="step-2" class="wizard-step">
+        <h2>Platba objednávky</h2>
+        <p style="text-align: center; font-size: 0.9rem;">Naskenujte QR kód ve svém bankovnictví nebo zadejte údaje ručně. <br><b>Důležité: Sériové číslo poukazu slouží jako variabilní symbol.</b></p>
         
-        <div class="serial" id="serialDisplay">Série: 2024-001</div>
-
-        <div class="left-col">
-            <div class="subtitle">D á r k o v ý &nbsp; p o u k a z</div>
-            <div class="leaf-icon">
-                <svg width="30" height="15" viewBox="0 0 60 30" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <path d="M30,30 Q30,15 10,5" stroke-linecap="round"/>
-                    <path d="M30,30 Q30,15 50,5" stroke-linecap="round"/>
-                    <path d="M30,30 Q30,5 30,0" stroke-linecap="round"/>
-                    <path d="M30,15 Q20,10 25,5 Q30,10 30,15" fill="#FAF6F0"/>
-                    <path d="M30,15 Q40,10 35,5 Q30,10 30,15" fill="#FAF6F0"/>
-                </svg>
-            </div>
-
-            <div class="main-titles">
-                <h1>RESET HLAVY</h1>
-                <span class="script-text">a nervového systému</span>
-            </div>
-
-            <div class="heart-divider">♥</div>
-
-            <div class="relax-title">D O P Ř E J &nbsp; S I &nbsp; R E L A X</div>
-            <div class="relax-desc">
-                Pusť všechny myšlenky<br>
-                a užij si čas, který je věnovaný<br>
-                <span class="script-text-small">jen tobě.</span> ♥
-            </div>
-
-            <div class="icons-row">
-                <div class="icon-item">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22c-4-4-6-8-6-12a6 6 0 0 1 12 0c0 4-2 8-6 12z"></path>
-                        <path d="M12 22c-2-4-2-8 0-12"></path>
-                    </svg>
-                    <span>Zklidni mysl<br>a zastav přetížení</span>
-                </div>
-                <div class="icon-item">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                    <span>Uvolni napětí<br>a načerpej energii</span>
-                </div>
-                <div class="icon-item">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="5" r="3"></circle>
-                        <path d="M12 22V10"></path>
-                        <path d="M12 14c-3 0-6 2-6 2"></path>
-                        <path d="M12 14c3 0 6 2 6 2"></path>
-                    </svg>
-                    <span>Vrať se k sobě<br>a své rovnováze</span>
-                </div>
-                <div class="icon-item">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <span>Dopřej si čas<br>jen pro sebe</span>
-                </div>
-            </div>
-
-            <div class="bottom-section">
-                <div class="form-box">
-                    <div class="form-row"><span class="label">PRO:</span><span class="line" id="forDisplay"></span></div>
-                    <div class="form-row"><span class="label">OD:</span><span class="line" id="fromDisplay"></span></div>
-                    <div class="form-row"><span class="label">PLATNOST DO:</span><span class="line" id="validityDisplay">31. 8. 2024</span></div>
-                    <div class="form-footer">♥ ZASLOUŽÍŠ SI TO. (90 MINUT)</div>
-                </div>
-                <div class="contact-box">
-                    <div class="contact-title">K O N T A K T<br>♥</div>
-                    <div class="contact-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                        Mgr. Kristýna Nosová, DiS.
-                    </div>
-                    <div class="contact-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                        773 871 617
-                    </div>
-                    <div class="contact-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                        Opava, Krnovská 7
-                    </div>
-                    <div class="contact-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-                        motivus.cz
-                    </div>
-                </div>
-            </div>
+        <div class="qr-container">
+            <img id="qrImage" src="" alt="QR Platba">
         </div>
+        
+        <div style="background: var(--bg-color); border: 1px solid var(--border-color); padding: 20px; border-radius: 8px; font-size: 0.95rem; margin-bottom: 20px; text-align: center;">
+            <p style="margin: 5px 0;">Částka: <b>1500 Kč</b></p>
+            <p style="margin: 5px 0;">Číslo účtu: <b>2676158173 / 0800</b></p>
+            <p style="margin: 5px 0;">Variabilní symbol: <b id="vsText" style="color: var(--text-gold); font-size: 1.1rem;"></b></p>
+        </div>
+        
+        <button class="btn" onclick="goToStep3()">Platbu jsem odeslal(a)</button>
+    </div>
 
-        <div class="footer-motto">
-            ZASTAV SE. NADECHNI SE. BUĎ TU PRO SEBE. ♥
+    <!-- STEP 3: DOWNLOAD -->
+    <div id="step-3" class="wizard-step" style="max-width: 600px;">
+        <h2>Váš poukaz je připraven! 🎉</h2>
+        <p style="text-align: center; font-size: 0.95rem; line-height: 1.5; margin-bottom: 25px;">
+            Poukaz si nyní stáhněte a můžete ho ihned předat.<br>
+            <b style="color: var(--text-gold);">Poukaz se stává plně platným až ve chvíli, kdy platba dorazí na náš účet.</b> Děkujeme!
+        </p>
+        
+        <button class="btn" onclick="preparePDF()" style="margin-bottom: 10px;">Stáhnout poukaz (PDF)</button>
+    </div>
+
+    <!-- VOUCHER PREVIEW / PRINT WRAPPER -->
+    <div id="voucher-wrapper">
+        <div class="voucher-container">
+            <div class="inner-border"></div>
+            <div class="right-col"></div>
+            
+            <div class="serial" id="serialDisplay">Série: </div>
+
+            <div class="left-col">
+                <div class="subtitle">D á r k o v ý &nbsp; p o u k a z</div>
+                <div class="leaf-icon">
+                    <svg width="30" height="15" viewBox="0 0 60 30" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M30,30 Q30,15 10,5" stroke-linecap="round"/>
+                        <path d="M30,30 Q30,15 50,5" stroke-linecap="round"/>
+                        <path d="M30,30 Q30,5 30,0" stroke-linecap="round"/>
+                        <path d="M30,15 Q20,10 25,5 Q30,10 30,15" fill="#FAF6F0"/>
+                        <path d="M30,15 Q40,10 35,5 Q30,10 30,15" fill="#FAF6F0"/>
+                    </svg>
+                </div>
+
+                <div class="main-titles">
+                    <h1>RESET HLAVY</h1>
+                    <span class="script-text">a nervového systému</span>
+                </div>
+
+                <div class="heart-divider">♥</div>
+
+                <div class="relax-title">D O P Ř E J &nbsp; S I &nbsp; R E L A X</div>
+                <div class="relax-desc">
+                    Pusť všechny myšlenky<br>
+                    a užij si čas, který je věnovaný<br>
+                    <span class="script-text-small">jen tobě.</span> ♥
+                </div>
+
+                <div class="icons-row">
+                    <div class="icon-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22c-4-4-6-8-6-12a6 6 0 0 1 12 0c0 4-2 8-6 12z"></path>
+                            <path d="M12 22c-2-4-2-8 0-12"></path>
+                        </svg>
+                        <span>Zklidni mysl<br>a zastav přetížení</span>
+                    </div>
+                    <div class="icon-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                        <span>Uvolni napětí<br>a načerpej energii</span>
+                    </div>
+                    <div class="icon-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="5" r="3"></circle>
+                            <path d="M12 22V10"></path>
+                            <path d="M12 14c-3 0-6 2-6 2"></path>
+                            <path d="M12 14c3 0 6 2 6 2"></path>
+                        </svg>
+                        <span>Vrať se k sobě<br>a své rovnováze</span>
+                    </div>
+                    <div class="icon-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                        <span>Dopřej si čas<br>jen pro sebe</span>
+                    </div>
+                </div>
+
+                <div class="bottom-section">
+                    <div class="form-box">
+                        <div class="form-row"><span class="label">PRO:</span><span class="line" id="forDisplay"></span></div>
+                        <div class="form-row"><span class="label">OD:</span><span class="line" id="fromDisplay"></span></div>
+                        <div class="form-row"><span class="label">PLATNOST DO:</span><span class="line" id="validityDisplay">31. 12. 2026</span></div>
+                        <div class="form-footer">♥ ZASLOUŽÍŠ SI TO. (90 MINUT)</div>
+                    </div>
+                    <div class="contact-box">
+                        <div class="contact-title">K O N T A K T<br>♥</div>
+                        <div class="contact-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            Mgr. Kristýna Nosová, DiS.
+                        </div>
+                        <div class="contact-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                            773 871 617
+                        </div>
+                        <div class="contact-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                            Opava, Krnovská 7
+                        </div>
+                        <div class="contact-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                            motivus.cz
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-motto">
+                ZASTAV SE. NADECHNI SE. BUĎ TU PRO SEBE. ♥<br>
+                <span style="font-size: 0.4rem; opacity: 0.6; letter-spacing: 1px;">Poukaz nabývá platnosti připsáním částky na účet pod určeným sériovým číslem.</span>
+            </div>
         </div>
     </div>
 
     <script>
-        // Po načtení stránky obnovíme poslední uložené sériové číslo z paměti
-        window.onload = function() {
-            const savedSerial = localStorage.getItem('lastSerial');
-            if(savedSerial) {
-                document.getElementById('serialInput').value = savedSerial;
-                updateField('serialDisplay', savedSerial, 'Série: ');
-            }
-        };
-
-        function updateField(id, value, prefix) {
-            const el = document.getElementById(id);
-            if(value.trim() === '') {
-                if(id === 'serialDisplay') el.innerText = 'Série: ________';
-                if(id === 'forDisplay') el.innerText = '';
-                if(id === 'fromDisplay') el.innerText = '';
-                if(id === 'validityDisplay') el.innerText = '31. 8. 2024';
-            } else {
-                el.innerText = prefix + value;
+        function goToStep2() {
+            const custName = document.getElementById('custName').value.trim();
+            const custFor = document.getElementById('custFor').value.trim();
+            
+            if(!custName || !custFor) {
+                alert("Vyplňte prosím alespoň své jméno a pro koho je poukaz určen.");
+                return;
             }
 
-            // Pamatovat si sériové číslo
-            if(id === 'serialDisplay') {
-                localStorage.setItem('lastSerial', value);
-            }
+            // Generování Variabilního Symbolu (Datum + Náhodná 3 čísla)
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const rnd = Math.floor(100 + Math.random() * 900);
+            const vs = `${yyyy}${mm}${dd}${rnd}`;
+
+            document.getElementById('vsText').innerText = vs;
+
+            // Vygenerování české SPAYD QR Platby
+            const qrUrl = `https://api.paylibo.com/paylibo/generator/czech/image?accountNumber=2676158173&bankCode=0800&amount=1500.00&currency=CZK&vs=${vs}&message=Poukaz pro: ${encodeURIComponent(custFor)}`;
+            document.getElementById('qrImage').src = qrUrl;
+
+            // Propsání do samotného poukazu
+            document.getElementById('serialDisplay').innerText = `Série: ${vs}`;
+            document.getElementById('forDisplay').innerText = custFor;
+            document.getElementById('fromDisplay').innerText = document.getElementById('custFrom').value.trim();
+
+            // Přepnutí obrazovky
+            document.getElementById('step-1').classList.remove('active');
+            document.getElementById('step-2').classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function goToStep3() {
+            document.getElementById('step-2').classList.remove('active');
+            document.getElementById('step-3').classList.add('active');
+            document.getElementById('voucher-wrapper').style.display = 'flex';
+            window.scrollTo(0,0);
         }
 
         function preparePDF() {
-            alert("V okně pro tisk, které se nyní otevře, vyberte v kolonce Tiskárna / Cíl možnost 'Uložit jako PDF' (Save as PDF).\n\nPoukaz je nastavený přímo na formát A5, takže se uloží v perfektní kvalitě.");
+            alert("Nyní se otevře okno pro tisk.\n\nZvolte v nastavení tiskárny možnost 'Uložit jako PDF' (Save as PDF).\nUloží se pouze samotný poukaz v perfektní kvalitě.");
             window.print();
         }
     </script>
